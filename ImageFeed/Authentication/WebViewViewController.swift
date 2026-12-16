@@ -8,6 +8,11 @@ protocol WebViewViewControllerDelegate: AnyObject {
 }
 
 final class WebViewViewController: UIViewController {
+    private enum LoadingProgress {
+        static let complete = 1.0
+        static let tolerance = 0.0001
+    }
+
     weak var delegate: WebViewViewControllerDelegate?
 
     @IBOutlet private weak var webView: WKWebView?
@@ -31,13 +36,13 @@ final class WebViewViewController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = .white
         navigationItem.leftBarButtonItem = UIBarButtonItem(
-            image: UIImage(named: "nav_back_button")?.withRenderingMode(.alwaysTemplate),
+            image: UIImage(resource: .navBackButton).withRenderingMode(.alwaysTemplate),
             style: .plain,
             target: self,
             action: #selector(cancelAuthorization)
         )
         navigationItem.leftBarButtonItem?.accessibilityLabel = "Назад"
-        navigationController?.navigationBar.tintColor = UIColor(red: 26 / 255, green: 27 / 255, blue: 34 / 255, alpha: 1)
+        navigationController?.navigationBar.tintColor = UIColor(resource: .ypBlack)
         let appearance = UINavigationBarAppearance()
         appearance.configureWithOpaqueBackground()
         appearance.backgroundColor = .white
@@ -87,7 +92,7 @@ final class WebViewViewController: UIViewController {
     private func updateProgress(_ progress: Double) {
         guard !isFinished else { return }
         progressView?.setProgress(Float(progress), animated: true)
-        progressView?.isHidden = abs(progress - 1) <= 0.0001
+        progressView?.isHidden = abs(progress - LoadingProgress.complete) <= LoadingProgress.tolerance
     }
 
     @objc private func cancelAuthorization() {

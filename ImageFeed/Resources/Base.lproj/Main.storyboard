@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="24154" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="splash-controller">
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="24154" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
     <device id="retina6_12" orientation="portrait" appearance="light"/>
     <dependencies>
         <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24152"/>
@@ -7,35 +7,6 @@
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <scenes>
-        <scene sceneID="splash-scene">
-            <objects>
-                <viewController storyboardIdentifier="SplashViewController" id="splash-controller" customClass="SplashViewController" customModule="ImageFeed" customModuleProvider="target" sceneMemberID="viewController">
-                    <view key="view" contentMode="scaleToFill" id="splash-view">
-                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
-                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                        <subviews>
-                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="splash_logo" translatesAutoresizingMaskIntoConstraints="NO" id="splash-logo-image">
-                                <rect key="frame" x="159" y="387.16" width="75" height="77.68"/>
-                                <constraints>
-                                    <constraint firstAttribute="width" constant="75" id="splash-logo-width"/>
-                                    <constraint firstAttribute="height" constant="77.68" id="splash-logo-height"/>
-                                </constraints>
-                            </imageView>
-                        </subviews>
-                        <viewLayoutGuide key="safeArea" id="splash-safe-area"/>
-                        <color key="backgroundColor" red="0.10196078431372549" green="0.10588235294117647" blue="0.13333333333333333" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                        <constraints>
-                            <constraint firstItem="splash-logo-image" firstAttribute="centerX" secondItem="splash-view" secondAttribute="centerX" id="splash-logo-center-x"/>
-                            <constraint firstItem="splash-logo-image" firstAttribute="centerY" secondItem="splash-view" secondAttribute="centerY" id="splash-logo-center-y"/>
-                        </constraints>
-                    </view>
-                    <connections>
-                        <segue destination="auth-navigation-controller" kind="presentation" identifier="ShowAuthenticationScreen" modalPresentationStyle="fullScreen" animates="NO" id="show-authentication-screen-segue"/>
-                    </connections>
-                </viewController>
-                <placeholder placeholderIdentifier="IBFirstResponder" id="splash-first-responder" sceneMemberID="firstResponder"/>
-            </objects>
-        </scene>
         <scene sceneID="auth-navigation-scene">
             <objects>
                 <navigationController storyboardIdentifier="AuthNavigationController" navigationBarHidden="YES" id="auth-navigation-controller" sceneMemberID="viewController">
@@ -148,17 +119,13 @@
                         <rect key="frame" x="0.0" y="769" width="393" height="83"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
                     </tabBar>
-                    <connections>
-                        <segue destination="images-list-controller" kind="relationship" relationship="viewControllers" id="tab-feed-relationship"/>
-                        <segue destination="profile-controller" kind="relationship" relationship="viewControllers" id="tab-profile-relationship"/>
-                    </connections>
                 </tabBarController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="tab-first-responder" sceneMemberID="firstResponder"/>
             </objects>
         </scene>
         <scene sceneID="images-list-scene">
             <objects>
-                <viewController id="images-list-controller" customClass="ImagesListViewController" customModule="ImageFeed" customModuleProvider="target" sceneMemberID="viewController">
+                <viewController storyboardIdentifier="ImagesListViewController" id="images-list-controller" customClass="ImagesListViewController" customModule="ImageFeed" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="images-list-view">
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
@@ -234,19 +201,6 @@
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="images-first-responder" sceneMemberID="firstResponder"/>
-            </objects>
-        </scene>
-        <scene sceneID="profile-scene">
-            <objects>
-                <viewController id="profile-controller" customClass="ProfileViewController" customModule="ImageFeed" customModuleProvider="target" sceneMemberID="viewController">
-                    <view key="view" contentMode="scaleToFill" id="profile-view">
-                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
-                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                        <viewLayoutGuide key="safeArea" id="profile-safe-area"/>
-                        <color key="backgroundColor" red="0.10196078431372549" green="0.10588235294117647" blue="0.13333333333333333" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                    </view>
-                </viewController>
-                <placeholder placeholderIdentifier="IBFirstResponder" id="profile-first-responder" sceneMemberID="firstResponder"/>
             </objects>
         </scene>
         <scene sceneID="single-image-scene">

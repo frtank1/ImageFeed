@@ -5,28 +5,37 @@ final class TabBarController: UITabBarController {
         selectedViewController
     }
 
+    override func awakeFromNib() {
+        super.awakeFromNib()
+        let storyboard = UIStoryboard(name: "Main", bundle: nil)
+        viewControllers = [
+            storyboard.instantiateViewController(withIdentifier: "ImagesListViewController"),
+            ProfileViewController()
+        ]
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         let appearance = UITabBarAppearance()
         appearance.configureWithOpaqueBackground()
-        appearance.backgroundColor = UIColor(red: 26 / 255, green: 27 / 255, blue: 34 / 255, alpha: 1)
+        appearance.backgroundColor = UIColor(resource: .ypBlack)
         appearance.shadowColor = .clear
         tabBar.standardAppearance = appearance
         tabBar.scrollEdgeAppearance = appearance
         tabBar.tintColor = .white
-        tabBar.unselectedItemTintColor = UIColor(red: 174 / 255, green: 175 / 255, blue: 180 / 255, alpha: 1)
+        tabBar.unselectedItemTintColor = UIColor(resource: .ypGray)
 
         guard let controllers = viewControllers, controllers.count == 2 else { return }
         controllers[0].tabBarItem = UITabBarItem(
             title: nil,
-            image: UIImage(named: "tab_feed")?.withRenderingMode(.alwaysOriginal),
-            selectedImage: UIImage(named: "tab_feed_selected")?.withRenderingMode(.alwaysOriginal)
+            image: UIImage(resource: .tabFeed).withRenderingMode(.alwaysOriginal),
+            selectedImage: UIImage(resource: .tabFeedSelected).withRenderingMode(.alwaysOriginal)
         )
         controllers[0].tabBarItem.accessibilityLabel = "Лента"
         controllers[1].tabBarItem = UITabBarItem(
             title: nil,
-            image: UIImage(named: "tab_profile")?.withRenderingMode(.alwaysOriginal),
-            selectedImage: UIImage(named: "tab_profile_selected")?.withRenderingMode(.alwaysOriginal)
+            image: UIImage(resource: .tabProfile).withRenderingMode(.alwaysOriginal),
+            selectedImage: UIImage(resource: .tabProfileSelected).withRenderingMode(.alwaysOriginal)
         )
         controllers[1].tabBarItem.accessibilityLabel = "Профиль"
         for controller in controllers {

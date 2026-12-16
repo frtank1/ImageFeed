@@ -1,7 +1,8 @@
+import Kingfisher
 import UIKit
 
 final class ProfileViewController: UIViewController {
-    private let avatarImageView = UIImageView(image: UIImage(named: "avatar"))
+    private let avatarImageView = UIImageView()
     private let nameLabel = UILabel()
     private let loginNameLabel = UILabel()
     private let descriptionLabel = UILabel()
@@ -13,9 +14,19 @@ final class ProfileViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = UIColor(red: 26 / 255, green: 27 / 255, blue: 34 / 255, alpha: 1)
+        view.backgroundColor = UIColor(resource: .ypBlack)
         configureViews()
         configureConstraints()
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(updateAvatar),
+            name: ProfileImageService.didChangeNotification,
+            object: nil
+        )
+        if let profile = ProfileService.shared.profile {
+            updateProfileDetails(profile: profile)
+        }
+        updateAvatar()
     }
 
     private func configureViews() {
@@ -23,21 +34,18 @@ final class ProfileViewController: UIViewController {
         avatarImageView.layer.cornerRadius = 35
         avatarImageView.clipsToBounds = true
 
-        nameLabel.text = "Екатерина Новикова"
         nameLabel.font = .systemFont(ofSize: 23, weight: .semibold)
         nameLabel.textColor = .white
         nameLabel.numberOfLines = 0
 
-        loginNameLabel.text = "@ekaterina_nov"
         loginNameLabel.font = .systemFont(ofSize: 13)
-        loginNameLabel.textColor = UIColor(red: 174 / 255, green: 175 / 255, blue: 180 / 255, alpha: 1)
+        loginNameLabel.textColor = UIColor(resource: .ypGray)
 
-        descriptionLabel.text = "Hello, World!"
         descriptionLabel.font = .systemFont(ofSize: 13)
         descriptionLabel.textColor = .white
         descriptionLabel.numberOfLines = 0
 
-        logoutButton.setImage(UIImage(named: "logout_button"), for: .normal)
+        logoutButton.setImage(UIImage(resource: .logoutButton), for: .normal)
         logoutButton.accessibilityLabel = "Выйти"
         logoutButton.addTarget(self, action: #selector(didTapLogoutButton), for: .touchUpInside)
 
@@ -70,6 +78,60 @@ final class ProfileViewController: UIViewController {
         ])
     }
 
+    func updateProfileDetails(profile: Profile) {
+        nameLabel.text = profile.name
+        loginNameLabel.text = profile.loginName
+        descriptionLabel.text = profile.bio
+    }
+
+    @objc private func updateAvatar() {
+        let placeholder = UIImage(systemName: "person.crop.circle.fill")
+        avatarImageView.tintColor = UIColor(resource: .ypGray)
+        avatarImageView.kf.cancelDownloadTask()
+        guard let url = ProfileImageService.shared.avatarURL else {
+            avatarImageView.image = placeholder
+            return
+        }
+        avatarImageView.kf.setImage(
+            with: url,
+            placeholder: placeholder,
+            options: [.cacheMemoryOnly, .transition(.fade(0.25))]
+        )
+    }
+
     @objc private func didTapLogoutButton() {
+        guard presentedViewController == nil else { return }
+        let alert = UIAlertController(title: "Пока, пока!", message: "Уверены, что хотите выйти?", preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Нет", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Да", style: .destructive) { [weak self] _ in
+            self?.logout()
+        })
+        present(alert, animated: true)
+    }
+
+    private func logout() {
+        guard let window = view.window else { return }
+        let splash = SplashViewController()
+        logoutButton.isEnabled = false
+        avatarImageView.kf.cancelDownloadTask()
+        UIBlockingProgressHUD.show()
+        ProfileLogoutService.shared.logout { [weak self, weak window] result in
+            UIBlockingProgressHUD.dismiss()
+            guard let self, let window else { return }
+            switch result {
+            case .success:
+                window.rootViewController = splash
+                window.makeKeyAndVisible()
+            case .failure:
+                self.logoutButton.isEnabled = true
+                let alert = UIAlertController(
+                    title: "Не удалось выйти",
+                    message: "Попробуйте ещё раз.",
+                    preferredStyle: .alert
+                )
+                alert.addAction(UIAlertAction(title: "ОК", style: .default))
+                self.present(alert, animated: true)
+            }
+        }
     }
 }

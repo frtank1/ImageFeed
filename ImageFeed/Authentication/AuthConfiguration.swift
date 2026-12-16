@@ -57,10 +57,9 @@ struct AuthConfiguration {
 
     func authorizationURL(state: String? = nil) throws -> URL {
         try validate()
-        var components = URLComponents()
-        components.scheme = "https"
-        components.host = "unsplash.com"
-        components.path = "/oauth/authorize"
+        guard var components = URLComponents(string: Constants.authorizationURLString) else {
+            throw AuthConfigurationError.invalidURL
+        }
         components.queryItems = [
             URLQueryItem(name: "client_id", value: accessKey),
             URLQueryItem(name: "redirect_uri", value: redirectURI),
@@ -82,7 +81,7 @@ struct AuthConfiguration {
         guard !code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw OAuth2ServiceError.invalidAuthorizationCode
         }
-        guard let url = URL(string: "https://unsplash.com/oauth/token") else {
+        guard let url = URL(string: Constants.tokenURLString) else {
             throw AuthConfigurationError.invalidURL
         }
         var body = URLComponents()

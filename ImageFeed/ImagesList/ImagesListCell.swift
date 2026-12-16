@@ -15,8 +15,8 @@ final class ImagesListCell: UITableViewCell {
         cellImage.layer.cornerRadius = 16
         cellImage.clipsToBounds = true
         dateGradient.colors = [
-            UIColor(red: 26 / 255, green: 27 / 255, blue: 34 / 255, alpha: 0).cgColor,
-            UIColor(red: 26 / 255, green: 27 / 255, blue: 34 / 255, alpha: 1).cgColor
+            UIColor(resource: .ypBlack).withAlphaComponent(0).cgColor,
+            UIColor(resource: .ypBlack).cgColor
         ]
         cellImage.layer.addSublayer(dateGradient)
     }
