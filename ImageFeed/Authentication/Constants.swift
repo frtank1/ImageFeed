@@ -2,6 +2,8 @@ import Foundation
 
 enum Constants {
     static let defaultBaseURLString = "https://api.unsplash.com"
+    static let authorizationURLString = "https://unsplash.com/oauth/authorize"
+    static let tokenURLString = "https://unsplash.com/oauth/token"
     static let defaultRedirectURI = "frtank1.imagefeed://oauth/callback"
     static let defaultScopes = ["public", "read_user"]
 

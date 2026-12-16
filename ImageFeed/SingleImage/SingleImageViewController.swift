@@ -20,7 +20,7 @@ final class SingleImageViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = UIColor(red: 26 / 255, green: 27 / 255, blue: 34 / 255, alpha: 1)
+        view.backgroundColor = UIColor(resource: .ypBlack)
         configureViews()
         updateImage()
     }
@@ -49,14 +49,14 @@ final class SingleImageViewController: UIViewController {
         view.addSubview(navigationBackground)
 
         backButton.translatesAutoresizingMaskIntoConstraints = false
-        backButton.setImage(UIImage(named: "back_button")?.withRenderingMode(.alwaysTemplate), for: .normal)
+        backButton.setImage(UIImage(resource: .backButton).withRenderingMode(.alwaysTemplate), for: .normal)
         backButton.tintColor = .white
         backButton.accessibilityLabel = "Назад"
         backButton.addTarget(self, action: #selector(didTapBackButton), for: .touchUpInside)
         view.addSubview(backButton)
 
         shareButton.translatesAutoresizingMaskIntoConstraints = false
-        shareButton.setImage(UIImage(named: "share_button"), for: .normal)
+        shareButton.setImage(UIImage(resource: .shareButton), for: .normal)
         shareButton.accessibilityLabel = "Поделиться"
         shareButton.addTarget(self, action: #selector(didTapShareButton), for: .touchUpInside)
         view.addSubview(shareButton)

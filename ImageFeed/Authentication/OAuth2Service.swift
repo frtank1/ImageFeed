@@ -13,7 +13,8 @@ final class OAuth2Service: OAuthTokenFetching {
     private let session = URLSession.shared
     private var task: URLSessionDataTask?
     private var requestID: UUID?
-    private var completion: Completion?
+    private var pendingCode: String?
+    private var completions: [Completion] = []
 
     private init() {}
 
@@ -26,6 +27,10 @@ final class OAuth2Service: OAuthTokenFetching {
             DispatchQueue.main.async {
                 self.fetchAuthToken(code: code, completion: completion)
             }
+            return
+        }
+        if pendingCode == code {
+            completions.append(completion)
             return
         }
         cancel()
@@ -42,7 +47,8 @@ final class OAuth2Service: OAuthTokenFetching {
         }
         let identifier = UUID()
         requestID = identifier
-        self.completion = completion
+        pendingCode = code
+        completions = [completion]
         task = session.dataTask(with: request) { [weak self] data, response, error in
             DispatchQueue.main.async {
                 guard let self, self.requestID == identifier else { return }
@@ -65,13 +71,14 @@ final class OAuth2Service: OAuthTokenFetching {
     }
 
     private func finish(with result: Result<String, Error>) {
-        let callback = completion
-        completion = nil
+        let callbacks = completions
+        completions = []
+        pendingCode = nil
         task = nil
         requestID = nil
-        if let callback {
+        if !callbacks.isEmpty {
             DispatchQueue.main.async {
-                callback(result)
+                callbacks.forEach { $0(result) }
             }
         }
     }

@@ -5,6 +5,17 @@ protocol AuthViewControllerDelegate: AnyObject {
 }
 
 final class AuthViewController: UIViewController {
+    private enum Strings {
+        static let login = "Войти"
+        static let loggingIn = "Вход…"
+        static let errorTitle = "Что-то пошло не так("
+        static let unavailable = "Вход пока недоступен. Попробуйте позже."
+        static let loginFailed = "Не удалось войти в систему"
+        static let ok = "Ок"
+    }
+
+    private static let showWebViewSegueIdentifier = "ShowWebView"
+
     weak var delegate: AuthViewControllerDelegate?
 
     @IBOutlet private weak var loginButton: UIButton?
@@ -45,7 +56,7 @@ final class AuthViewController: UIViewController {
     }
 
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
-        guard segue.identifier == "ShowWebView",
+        guard segue.identifier == Self.showWebViewSegueIdentifier,
               let webViewController = segue.destination as? WebViewViewController,
               let configuration else { return }
         webViewController.configure(configuration: configuration)
@@ -63,7 +74,7 @@ final class AuthViewController: UIViewController {
             service = serviceProvider(configuration)
             attemptID = UUID()
             setLoading(true)
-            performSegue(withIdentifier: "ShowWebView", sender: nil)
+            performSegue(withIdentifier: Self.showWebViewSegueIdentifier, sender: nil)
         } catch {
             print(OAuth2Diagnostics.requestError(error))
             showError(error)
@@ -72,7 +83,7 @@ final class AuthViewController: UIViewController {
 
     private func setLoading(_ isLoading: Bool) {
         loginButton?.isEnabled = !isLoading
-        loginButton?.setTitle(isLoading ? "Вход…" : "Войти", for: .normal)
+        loginButton?.setTitle(isLoading ? Strings.loggingIn : Strings.login, for: .normal)
         loginButton?.alpha = isLoading ? 0.6 : 1
     }
 
@@ -87,25 +98,26 @@ final class AuthViewController: UIViewController {
 
     private func showError(_ error: Error) {
         guard presentedViewController == nil else { return }
-        let message: String
-        if error is AuthConfigurationError {
-            message = "Вход пока недоступен. Попробуйте позже."
-        } else {
-            message = "Не удалось войти. Попробуйте ещё раз."
-        }
-        let alert = UIAlertController(title: "Ошибка", message: message, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "ОК", style: .default))
+        let message = error is AuthConfigurationError ? Strings.unavailable : Strings.loginFailed
+        let alert = UIAlertController(title: Strings.errorTitle, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: Strings.ok, style: .default))
         present(alert, animated: true)
     }
 
     private func exchangeCode(_ code: String, attempt: UUID) {
+        UIBlockingProgressHUD.show()
         service?.fetchAuthToken(code: code) { [weak self] result in
             guard let self, self.attemptID == attempt else { return }
+            UIBlockingProgressHUD.dismiss()
             self.finishAttempt()
             switch result {
             case .success(let token):
-                self.tokenStorage.token = token
-                self.delegate?.didAuthenticate(self)
+                do {
+                    try self.tokenStorage.store(token)
+                    self.delegate?.didAuthenticate(self)
+                } catch {
+                    self.showError(error)
+                }
             case .failure(let error):
                 if error as? OAuth2ServiceError != .cancelled {
                     self.showError(error)
